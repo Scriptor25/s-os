@@ -1,0 +1,88 @@
+.section .entry, "ax"
+.code16
+
+.global _start
+_start:
+    cli
+    cld
+
+    xorw %ax, %ax
+    movw %ax, %ds
+    movw %ax, %es
+    movw %ax, %ss
+
+    movw $0x7000, %sp
+
+    sti
+
+    call check_a20
+    testb %al, %al
+    jnz _start_a20_enabled
+
+    movw $0x2401, %ax
+    int $0x15
+
+    call check_a20
+    testb %al, %al
+    jnz _start_a20_enabled
+
+    inb $0x92, %al
+    orb $0x02, %al
+    andb $0xFE, %al
+    outb %al, $0x92
+
+    call check_a20
+    testb %al, %al
+    jz _start_no_a20
+
+_start_a20_enabled:
+    cli
+
+    xorw %ax, %ax
+    movw %ax, %ds
+    movw %ax, %es
+
+    movw $success_a20_enabled_message, %si
+    call print_string
+
+    call check_cpu
+    testb %al, %al
+    jz _start_halt
+
+    movw $success_cpu_message, %si
+    call print_string
+
+    call load_gdt
+
+    cmpb $0x00, cpu_nx
+    je _start_halt
+
+    movw $success_cpu_nx_message, %si
+    call print_string
+
+_start_halt:
+    cli
+1:
+    hlt
+    jmp 1b
+
+_start_no_a20:
+    xorw %ax, %ax
+    movw %ax, %ds
+
+    movw $error_no_a20_message, %si
+    call print_string
+
+    jmp _start_halt
+
+.section .rodata
+
+success_a20_enabled_message:
+    .asciz "a20: enabled\r\n"
+error_no_a20_message:
+    .asciz "a20: failed to enable a20 line\r\n"
+
+success_cpu_message:
+    .asciz "cpu: required features available\r\n"
+success_cpu_nx_message:
+    .asciz "cpu: nx available\r\n"

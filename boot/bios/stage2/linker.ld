@@ -8,7 +8,7 @@ SECTIONS
 
     .stage2 :
     {
-        KEEP(*(.text.entry))
+        KEEP(*(.entry))
         *(.text*)
         *(.rodata*)
         *(.data*)

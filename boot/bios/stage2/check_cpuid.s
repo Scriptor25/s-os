@@ -1,0 +1,25 @@
+.section .text, "ax"
+.code16
+
+.global check_cpuid
+check_cpuid:
+    pushfl
+    popl %eax
+
+    movl %eax, %ecx
+    xorl $0x00200000, %eax
+
+    pushl %eax
+    popfl
+
+    pushfl
+    popl %eax
+
+    pushl %ecx
+    popfl
+
+    xorl %ecx, %eax
+    andl $0x00200000, %eax
+    shrl $0x15, %eax
+
+    ret

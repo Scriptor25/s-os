@@ -8,11 +8,13 @@ override BUILD_DIR := $(BUILD_DIR)/boot/bios
 STAGE1_DIR := stage1
 STAGE2_DIR := stage2
 
-STAGE1_OBJ := $(BUILD_DIR)/stage1.o
+STAGE1_SRC := $(wildcard $(STAGE1_DIR)/*.s)
+STAGE1_OBJ := $(patsubst $(STAGE1_DIR)/%.s,$(BUILD_DIR)/stage1/%.o,$(STAGE1_SRC))
 STAGE1_ELF := $(BUILD_DIR)/stage1.elf
 STAGE1_BIN := $(BUILD_DIR)/stage1.bin
 
-STAGE2_OBJ := $(BUILD_DIR)/stage2.o
+STAGE2_SRC := $(wildcard $(STAGE2_DIR)/*.s)
+STAGE2_OBJ := $(patsubst $(STAGE2_DIR)/%.s,$(BUILD_DIR)/stage2/%.o,$(STAGE2_SRC))
 STAGE2_ELF := $(BUILD_DIR)/stage2.elf
 STAGE2_BIN := $(BUILD_DIR)/stage2.bin
 
@@ -36,7 +38,13 @@ image: $(DISK_IMAGE)
 $(BUILD_DIR):
 	mkdir -p $@
 
-$(STAGE1_OBJ): $(STAGE1_DIR)/boot.s | $(BUILD_DIR)
+$(BUILD_DIR)/stage1:
+	mkdir -p $@
+
+$(BUILD_DIR)/stage2:
+	mkdir -p $@
+
+$(BUILD_DIR)/stage1/%.o: $(STAGE1_DIR)/%.s | $(BUILD_DIR)/stage1
 	$(AS) $(ASFLAGS) -o $@ $<
 
 $(STAGE1_ELF): $(STAGE1_OBJ) $(STAGE1_DIR)/linker.ld
@@ -47,7 +55,7 @@ $(STAGE1_BIN): $(STAGE1_ELF)
 	@test "$$(wc -c < $@)" -eq $(SECTOR_SIZE) || \
 		(echo "Error: BIOS boot sector must be exactly $(SECTOR_SIZE) bytes"; rm -f $@; exit 1)
 
-$(STAGE2_OBJ): $(STAGE2_DIR)/boot.s | $(BUILD_DIR)
+$(BUILD_DIR)/stage2/%.o: $(STAGE2_DIR)/%.s | $(BUILD_DIR)/stage2
 	$(AS) $(ASFLAGS) -o $@ $<
 
 $(STAGE2_ELF): $(STAGE2_OBJ) $(STAGE2_DIR)/linker.ld
