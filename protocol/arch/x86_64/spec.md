@@ -123,16 +123,32 @@ The protocol does not require the entire physical address space to be identity-m
 
 ### 4.3 Stack mapping
 
-The stack described by `struct stack` is a contiguous physical allocation mapped at the supplied virtual address range.
+The stack described by `struct stack` is a contiguous physical allocation
+mapped at the supplied virtual address range.
 
-Both `physical_address` and `virtual_address` describe the **base** of the stack, not its top. The stack occupies the half-open ranges:
+`physical_address` and `virtual_address` both describe the **base** (lowest
+address) of the stack allocation. `size` describes its size in bytes.
+
+The stack occupies the following half-open ranges:
 
 - Physical: `[physical_address, physical_address + size)`
 - Virtual: `[virtual_address, virtual_address + size)`
 
-The stack grows downward. At handoff, `RSP` is set to `stack.virtual_address + size`.
+The stack grows downward. Its top is the exclusive end of the virtual range:
 
-The bootloader must ensure that the complete stack range is mapped writable and backed by the described physical allocation. Both stack-top addresses must be 16-byte aligned.
+`stack_top = virtual_address + size`
+
+At handoff, `RSP` must equal `stack_top`.
+
+The bootloader must ensure that the complete virtual range is mapped writable
+and backed by the described physical allocation. The physical and virtual
+ranges must not overlap any other allocation in a conflicting manner.
+
+The virtual stack top must be 16-byte aligned. Address calculations must not
+overflow the 64-bit address space, and the virtual range must be canonical.
+
+The kernel may reclaim the stack allocation after switching to a
+kernel-owned stack.
 
 ## 5. Segment registers and descriptor tables
 
@@ -175,7 +191,7 @@ The bootloader transfers control by jumping to `kernel.entry_point`. It must not
 | ----------- | -------------------------------------- |
 | `RIP`       | `kernel.entry_point` (virtual address) |
 | `RDI`       | Physical address of `struct boot`      |
-| `RSP`       | `stack.virtual_address`                |
+| `RSP`       | `stack.virtual_address + stack.size`   |
 | `RFLAGS.IF` | 0                                      |
 | `RFLAGS.DF` | 0                                      |
 
