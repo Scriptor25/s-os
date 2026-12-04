@@ -2,6 +2,12 @@
 
 #include <stdint.h>
 
+enum framebuffer_format {
+  framebuffer_format_rgb = 0,
+  framebuffer_format_bgr = 1,
+  framebuffer_format_bitmask = 2,
+};
+
 struct framebuffer_entry {
   /**
    * physical address
@@ -26,44 +32,35 @@ struct framebuffer_entry {
   uint32_t pitch;
 
   /**
-   * mask for red channel
+   * bitmask for red channel
    */
   uint32_t red_mask;
   /**
-   * mask for green channel
+   * bitmask for green channel
    */
   uint32_t green_mask;
   /**
-   * mask for blue channel
+   * bitmask for blue channel
    */
   uint32_t blue_mask;
 
   /**
-   * left shift for red channel
-   */
-  uint8_t red_shift;
-  /**
-   * left shift for green channel
-   */
-  uint8_t green_shift;
-  /**
-   * left shift for blue channel
-   */
-  uint8_t blue_shift;
-
-  /**
    * framebuffer format
    */
-  uint8_t format;
+  uint32_t format;
 };
 
 struct framebuffer {
   /**
-   * pointer to first framebuffer entry struct
+   * physical address of first framebuffer entry struct
    */
   uint64_t entries;
   /**
    * number of framebuffer entry structs
    */
   uint64_t entry_count;
+  /**
+   * size of framebuffer entry struct
+   */
+  uint64_t entry_size;
 };

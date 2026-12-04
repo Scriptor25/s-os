@@ -9,6 +9,8 @@
 #include "module.h"
 #include "stack.h"
 
+#define BOOT_MAGIC 0xFE216005C88E1BE4
+
 struct boot {
   /**
    * magic
@@ -25,7 +27,7 @@ struct boot {
   uint16_t version_minor;
 
   /**
-   * size of boot descriptor, in byte
+   * size, in byte
    */
   uint32_t size;
   /**
@@ -41,7 +43,7 @@ struct boot {
   struct stack stack;
 
   /**
-   * pointer to null-terminated command line string
+   * physical pointer to null-terminated command line string
    */
   uint64_t command_line;
 };

@@ -29,16 +29,20 @@ struct kernel_segment {
 
 struct kernel {
   /**
-   * physical entry point address
+   * virtual address of entry point
    */
   uint64_t entry_point;
 
   /**
-   * pointer to first kernel segment struct
+   * physical address of first kernel segment struct
    */
   uint64_t segments;
   /**
    * number of kernel segment structs
    */
   uint64_t segment_count;
+  /**
+   * size of kernel segment struct
+   */
+  uint64_t segment_size;
 };

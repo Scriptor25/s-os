@@ -13,7 +13,7 @@ struct module_entry {
   uint64_t size;
 
   /**
-   * pointer to null-terminated string
+   * physical address of null-terminated string
    */
   uint64_t name;
   /**
@@ -24,11 +24,15 @@ struct module_entry {
 
 struct module {
   /**
-   * pointer to first module entry struct
+   * physical address of first module entry struct
    */
   uint64_t entries;
   /**
    * number of module entry structs
    */
   uint64_t entry_count;
+  /**
+   * size of module entry struct
+   */
+  uint64_t entry_size;
 };
