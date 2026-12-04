@@ -110,8 +110,14 @@ print_string_loop:
 
     movb $0x0E, %ah
     movw $0x0007, %bx
+
+    pushw %ds
+    pushw %si
     
     int $0x10
+    
+    popw %si
+    popw %ds
 
     jmp print_string_loop
 

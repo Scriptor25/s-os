@@ -40,6 +40,7 @@ read_attempt:
     xorw %ax, %ax
     movw %ax, %ds
 
+    movw $0x0020, disk_packet + 2
     movw $disk_packet, %si
     movb boot_drive, %dl
     movb $0x42, %ah
@@ -47,8 +48,12 @@ read_attempt:
     sti
     int $0x13
 
-    jnc stage2_loaded
+    jc read_failed
 
+    cmpw $0x0020, disk_packet + 2
+    je stage2_loaded
+
+read_failed:
     xorw %ax, %ax
     movw %ax, %ds
 

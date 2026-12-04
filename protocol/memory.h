@@ -10,7 +10,7 @@ enum memory_type {
   memory_type_bad = 4,
   memory_type_bootloader_reclaimable = 5,
   memory_type_kernel = 6,
-  memory_type_modules = 7,
+  memory_type_module = 7,
   memory_type_framebuffer = 8,
   memory_type_mmio = 9,
 };
