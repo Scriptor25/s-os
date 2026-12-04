@@ -37,8 +37,11 @@ _start:
     jz _start_a20_error
 
 _start_a20_enabled:
+    cli
+
     xorw %ax, %ax
     movw %ax, %ds
+    movw %ax, %es
 
     movw $success_a20_enabled_message, %si
     call print_string
@@ -55,6 +58,8 @@ _start_a20_enabled:
 
     movw $success_cpu_nx_message, %si
     call print_string
+
+    call load_gdt
 
 _start_halt:
     cli
@@ -262,6 +267,11 @@ print_string_done:
     popf
     ret
 
+load_gdt:
+    cli
+    lgdt gdt_desc
+    ret
+
 .section .rodata
 
 success_a20_enabled_message:
@@ -272,7 +282,6 @@ error_no_a20_message:
 
 success_cpu_message:
     .asciz "cpu: required features available\r\n"
-
 success_cpu_nx_message:
     .asciz "cpu: nx available\r\n"
 
@@ -300,6 +309,18 @@ error_no_extended_message:
     .asciz "cpu: extended cpuid unavailable\r\n"
 error_no_long_mode_message:
     .asciz "cpu: long mode unavailable\r\n"
+
+.balign 8
+
+gdt:
+    .quad 0x0000000000000000
+    .quad 0x00AF9A000000FFFF
+    .quad 0x00CF92000000FFFF
+gdt_end:
+
+gdt_desc:
+    .word gdt_end - gdt - 1
+    .long gdt
 
 .section .bss
 
