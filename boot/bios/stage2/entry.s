@@ -55,10 +55,12 @@ _start_a20_enabled:
     call load_gdt
 
     cmpb $0x00, cpu_nx
-    je _start_halt
+    je enter_protected_mode
 
     movw $success_cpu_nx_message, %si
     call print_string
+
+    jmp enter_protected_mode
 
 _start_halt:
     cli

@@ -12,8 +12,9 @@ load_gdt:
 
 gdt:
     .quad 0x0000000000000000
-    .quad 0x00AF9A000000FFFF
+    .quad 0x00CF9A000000FFFF
     .quad 0x00CF92000000FFFF
+    .quad 0x00AF9A000000FFFF
 gdt_end:
 
 gdt_desc:
