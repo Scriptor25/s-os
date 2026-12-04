@@ -128,4 +128,4 @@ disk_packet:
     .quad 1
 
 error_message:
-    .asciz "stage 1: disk read error"
+    .asciz "disk read error\r\n"
