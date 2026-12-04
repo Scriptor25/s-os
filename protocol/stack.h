@@ -4,11 +4,11 @@
 
 struct stack {
   /**
-   * physical address of stack top
+   * physical address of stack base
    */
   uint64_t physical_address;
   /**
-   * virtual address of stack top
+   * virtual address of stack base
    */
   uint64_t virtual_address;
 
