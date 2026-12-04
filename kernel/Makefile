@@ -1,3 +1,5 @@
+ROOT_DIR := $(abspath $(dir $(lastword $(MAKEFILE_LIST)))/..)
+
 include $(ROOT_DIR)/make/environment.mk
 include $(ROOT_DIR)/make/toolchain.mk
 
