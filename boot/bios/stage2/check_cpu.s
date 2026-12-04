@@ -50,7 +50,7 @@ check_cpu:
     cpuid
 
     testl $0x20000000, %edx
-    jb check_cpu_no_long_mode
+    jz check_cpu_no_long_mode
 
     xorl %eax, %eax
     testl $0x00100000, %edx
