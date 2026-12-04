@@ -16,12 +16,16 @@ real_start:
     movw %ax, %ss
 
     movw $0x7C00, %sp
+
     movb %dl, boot_drive
 
     movw $0x55AA, %bx
     movb $0x41, %ah
     movb boot_drive, %dl
+
+    sti
     int $0x13
+    
     jc disk_error
 
     cmpw $0xAA55, %bx
@@ -30,16 +34,53 @@ real_start:
     testw $0x0001, %cx
     jz disk_error
 
+    movb $0x03, read_retries
+
+read_attempt:
+    xorw %ax, %ax
+    movw %ax, %ds
+
     movw $disk_packet, %si
     movb boot_drive, %dl
     movb $0x42, %ah
+
+    sti
     int $0x13
-    jc disk_error
+
+    jnc stage2_loaded
+
+    xorw %ax, %ax
+    movw %ax, %ds
+
+    movb boot_drive, %dl
+    movb $0x00, %ah
+
+    sti
+    int $0x13
+
+    decb read_retries
+    jnz read_attempt
+
+    jmp disk_error
+
+stage2_loaded:
+    cli
+
+    xorw %ax, %ax
+    movw %ax, %ds
+    movw %ax, %es
+
+    movb boot_drive, %dl
 
     ljmp $0x0000, $0x8000
 
 disk_error:
+    xorw %ax, %ax
+    movw %ax, %ds
+
     movw $error_message, %si
+
+    sti
 
 print_error:
     lodsb
@@ -48,7 +89,15 @@ print_error:
 
     movb $0x0E, %ah
     movw $0x0007, %bx
+
+    pushw %ds
+    pushw %si
+
     int $0x10
+
+    popw %si
+    popw %ds
+
     jmp print_error
 
 halt:
@@ -60,7 +109,11 @@ halt:
 boot_drive:
     .byte 0
 
+read_retries:
+    .byte 0
+
 .balign 4
+
 disk_packet:
     .byte 0x10
     .byte 0x00
