@@ -65,8 +65,12 @@ long_mode_entry:
 
     movl $0x00007000, %esp
 
+    call init_cpu
+
     jmp long_mode_halt
 
 long_mode_halt:
+    cli
+1:
     hlt
-    jmp long_mode_halt
+    jmp 1b
