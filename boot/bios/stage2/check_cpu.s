@@ -5,6 +5,8 @@
 .code16
 
 check_cpu:
+    cld
+
     call check_cpuid
     testb %al, %al
     jz check_cpu_no_cpuid
@@ -59,49 +61,64 @@ check_cpu:
     setnz %al
     movb %al, cpu_nx
 
-    movb $0x01, %al
+    xorl %eax, %eax
+
+check_cpu_done:
     ret
 
 check_cpu_error:
+    pushl %edx
     call print_string
-    xorb %al, %al
-    ret
+    popl %eax
+    jmp check_cpu_done
 
 check_cpu_no_cpuid:
-    movw $error_no_cpuid_message, %si
+    movl $0x00000001, %edx
+    movl $error_no_cpuid_message, %eax
     jmp check_cpu_error
 check_cpu_no_leaf1:
-    movw $error_no_leaf1_message, %si
+    movl $0x00000002, %edx
+    movl $error_no_leaf1_message, %eax
     jmp check_cpu_error
 check_cpu_no_fpu:
-    movw $error_no_fpu_message, %si
+    movl $0x00000003, %edx
+    movl $error_no_fpu_message, %eax
     jmp check_cpu_error
 check_cpu_no_msr:
-    movw $error_no_msr_message, %si
+    movl $0x00000004, %edx
+    movl $error_no_msr_message, %eax
     jmp check_cpu_error
 check_cpu_no_pae:
-    movw $error_no_pae_message, %si
+    movl $0x00000005, %edx
+    movl $error_no_pae_message, %eax
     jmp check_cpu_error
 check_cpu_no_cx8:
-    movw $error_no_cx8_message, %si
+    movl $0x00000006, %edx
+    movl $error_no_cx8_message, %eax
     jmp check_cpu_error
 check_cpu_no_cmov:
-    movw $error_no_cmov_message, %si
+    movl $0x00000007, %edx
+    movl $error_no_cmov_message, %eax
     jmp check_cpu_error
 check_cpu_no_fxsr:
-    movw $error_no_fxsr_message, %si
+    movl $0x00000008, %edx
+    movl $error_no_fxsr_message, %eax
     jmp check_cpu_error
 check_cpu_no_sse:
-    movw $error_no_sse_message, %si
+    movl $0x00000009, %edx
+    movl $error_no_sse_message, %eax
     jmp check_cpu_error
 check_cpu_no_sse2:
-    movw $error_no_sse2_message, %si
+    movl $0x0000000A, %edx
+    movl $error_no_sse2_message, %eax
     jmp check_cpu_error
 check_cpu_no_extended:
-    movw $error_no_extended_message, %si
+    movl $0x0000000B, %edx
+    movl $error_no_extended_message, %eax
     jmp check_cpu_error
 check_cpu_no_long_mode:
-    movw $error_no_long_mode_message, %si
+    movl $0x0000000C, %edx
+    movl $error_no_long_mode_message, %eax
     jmp check_cpu_error
 
 .section .rodata

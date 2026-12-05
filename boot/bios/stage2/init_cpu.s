@@ -6,6 +6,8 @@
 init_cpu:
     cld
 
+    pushq %rsi
+
     movq %cr0, %rax
     orl $0x00000022, %eax
     andl $0xFFFFFFF3, %eax
@@ -31,6 +33,7 @@ init_cpu:
     wrmsr
 
 1:
+    popq %rsi
     ret
 
 .section .rodata

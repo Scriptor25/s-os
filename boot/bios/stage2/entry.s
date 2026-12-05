@@ -16,15 +16,17 @@ _start:
 
     sti
 
+    call serial_init
+
     call check_a20
-    testb %al, %al
+    testl %eax, %eax
     jnz _start_a20_enabled
 
     movw $0x2401, %ax
     int $0x15
 
     call check_a20
-    testb %al, %al
+    testl %eax, %eax
     jnz _start_a20_enabled
 
     inb $0x92, %al
@@ -33,7 +35,7 @@ _start:
     outb %al, $0x92
 
     call check_a20
-    testb %al, %al
+    testl %eax, %eax
     jz _start_a20_failed
 
 _start_a20_enabled:
@@ -43,7 +45,7 @@ _start_a20_enabled:
     movw %ax, %ds
     movw %ax, %es
 
-    movw $success_a20_enabled_message, %si
+    movl $success_a20_enabled_message, %eax
     call print_string
 
     sti
@@ -53,8 +55,6 @@ _start_a20_enabled:
     testl %eax, %eax
     jnz _start_e820_failed
 
-    call serial_init
-
     call print_memory_map
 
     cli
@@ -63,14 +63,14 @@ _start_a20_enabled:
     movw %ax, %ds
     movw %ax, %es
 
-    movw $success_e820_message, %si
+    movl $success_e820_message, %eax
     call print_string
 
     call check_cpu
-    testb %al, %al
-    jz _start_halt
+    testl %eax, %eax
+    jnz _start_halt
 
-    movw $success_cpu_message, %si
+    movl $success_cpu_message, %eax
     call print_string
 
     call load_gdt
@@ -78,7 +78,7 @@ _start_a20_enabled:
     cmpb $0x00, cpu_nx
     je enter_protected_mode
 
-    movw $success_cpu_nx_message, %si
+    movl $success_cpu_nx_message, %eax
     call print_string
 
     jmp enter_protected_mode
@@ -90,10 +90,12 @@ _start_halt:
     jmp 1b
 
 _start_a20_failed:
+    cli
+
     xorw %ax, %ax
     movw %ax, %ds
 
-    movw $error_a20_message, %si
+    movl $error_a20_message, %eax
     call print_string
 
     jmp _start_halt
@@ -104,7 +106,7 @@ _start_e820_failed:
     xorw %ax, %ax
     movw %ax, %ds
 
-    movw $error_e820_message, %si
+    movl $error_e820_message, %eax
     call print_string
 
     jmp _start_halt
@@ -113,15 +115,18 @@ _start_e820_failed:
 
 success_a20_enabled_message:
     .asciz "a20: enabled\r\n"
+
 error_a20_message:
     .asciz "a20: failed to enable a20 line\r\n"
 
 success_e820_message:
     .asciz "e820: memory map collected\r\n"
+
 error_e820_message:
     .asciz "e820: memory map collection failed\r\n"
 
 success_cpu_message:
     .asciz "cpu: required features available\r\n"
+
 success_cpu_nx_message:
     .asciz "cpu: nx feature available\r\n"

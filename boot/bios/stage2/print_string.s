@@ -4,30 +4,22 @@
 .code16
 
 print_string:
-    pushf
+    cld
 
-    pushw %bx
+    pushl %esi
 
-print_string_loop:
+    movw %ax, %si
+
+1:
     lodsb
+
     testb %al, %al
-    jz print_string_done
+    jz 2f
 
-    movb $0x0E, %ah
-    movw $0x0007, %bx
+    call serial_putchar
 
-    pushw %ds
-    pushw %si
-    
-    int $0x10
-    
-    popw %si
-    popw %ds
+    jmp 1b
 
-    jmp print_string_loop
-
-print_string_done:
-    popw %bx
-
-    popf
+2:
+    popl %esi
     ret

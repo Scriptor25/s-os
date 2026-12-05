@@ -5,6 +5,7 @@
 
 load_gdt:
     cli
+    cld
     lgdt gdt_desc
     ret
 

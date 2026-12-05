@@ -1,16 +1,21 @@
 .global print_hex32
 
 .section .text, "ax"
+.code16
 
 print_hex32:
-    pushw %cx
-    pushw %dx
+    cld
 
-    movw $0x0008, %cx
+    pushl %esi
+    pushl %edi
+
+    movl %eax, %esi
+    movl $0x00000008, %edi
 
 1:
-    roll $0x04, %eax
+    roll $4, %esi
 
+    movl %esi, %eax
     movb %al, %dl
     andb $0x0F, %dl
 
@@ -24,11 +29,12 @@ print_hex32:
     addb $0x30, %dl
 
 3:
-    movb %dl, %al
-    call print_char
+    movzbl %dl, %eax
+    call serial_putchar
 
-    loop 1b
+    decl %edi
+    jnz 1b
 
-    popw %dx
-    popw %cx
+    popl %edi
+    popl %esi
     ret

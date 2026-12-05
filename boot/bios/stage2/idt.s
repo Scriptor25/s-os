@@ -10,6 +10,7 @@
 .code32
 
 setup_idt:
+    cld
     pushal
 
     movl $IDT_ADDRESS, %edi
@@ -23,7 +24,7 @@ setup_idt:
     movb $0x8E,   5(%edi)
 
     movl %eax, %edx
-    shrl $0x10, %edx
+    shrl $16, %edx
     movw %dx, 6(%edi)
 
     movl $0x00000000,  8(%edi)

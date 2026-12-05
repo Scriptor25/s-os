@@ -9,6 +9,7 @@
 
 enter_long_mode:
     cli
+    cld
 
     movl $PML4_ADDRESS, %edi
     xorl %eax, %eax
@@ -72,6 +73,7 @@ long_mode_entry:
 
 long_mode_halt:
     cli
+
 1:
     hlt
     jmp 1b

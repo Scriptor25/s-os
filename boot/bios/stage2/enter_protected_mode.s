@@ -5,6 +5,7 @@
 
 enter_protected_mode:
     cli
+    cld
 
     movl %cr0, %eax
     orl $0x00000001, %eax

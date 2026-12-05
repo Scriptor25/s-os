@@ -10,11 +10,15 @@
 .code16
 
 collect_memory_map:
+    cld
+
+    pushl %esi
+    pushl %edi
+    pushl %ebp
     pushw %ds
     pushw %es
-    pushw %bp
 
-    movw $0x0000, %ax
+    xorw %ax, %ax
     movw %ax, %ds
 
     movl $0x00000000, e820_entry_count
@@ -26,7 +30,7 @@ collect_memory_map:
 
 collect_memory_map_next:
     cmpl $E820_MAX_ENTRY_COUNT, e820_entry_count
-    jae collect_memory_map_failed
+    jae collect_memory_map_failed_max
 
     movl $0x00000001, %es:20(%di)
 
@@ -43,19 +47,20 @@ collect_memory_map_next:
     popw %di
     popw %es
 
-    movw $0x0000, %dx
+    xorw %dx, %dx
     movw %dx, %ds
+    cld
 
-    jc collect_memory_map_failed
+    jc collect_memory_map_failed_bios
 
     cmpl $E820_SIGNATURE, %eax
-    jne collect_memory_map_failed
+    jne collect_memory_map_failed_signature
 
     cmpl $0x00000014, %ecx
     je collect_memory_map_valid_size
 
     cmpl $0x00000018, %ecx
-    jne collect_memory_map_failed
+    jne collect_memory_map_failed_size
 
 collect_memory_map_valid_size:
     movl %ebx, e820_continuation
@@ -70,23 +75,32 @@ collect_memory_map_valid_size:
     xorl %eax, %eax
 
 collect_memory_map_done:
-    popw %bp
     popw %es
     popw %ds
+    popl %ebp
+    popl %edi
+    popl %esi
     ret
 
-collect_memory_map_failed:
-    xorl %eax, %eax
-    movb $0x01, %al
+collect_memory_map_failed_max:
+    movl $0x00000001, %eax
+    jmp collect_memory_map_done
+collect_memory_map_failed_bios:
+    movl $0x00000002, %eax
+    jmp collect_memory_map_done
+collect_memory_map_failed_signature:
+    movl $0x00000003, %eax
+    jmp collect_memory_map_done
+collect_memory_map_failed_size:
+    movl $0x00000004, %eax
     jmp collect_memory_map_done
 
 .section .data
-.balign 4
 
+.balign 4
 e820_entry_count:
     .long 0
 
 .balign 4
-
 e820_continuation:
     .long 0

@@ -4,6 +4,8 @@
 .code16
 
 check_cpuid:
+    cld
+
     pushfl
     popl %eax
 
@@ -21,6 +23,6 @@ check_cpuid:
 
     xorl %ecx, %eax
     andl $0x00200000, %eax
-    shrl $0x15, %eax
+    shrl $21, %eax
 
     ret

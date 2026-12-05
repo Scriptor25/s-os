@@ -6,6 +6,7 @@
 check_a20:
     pushf
     cli
+    cld
 
     pushw %ds
     pushw %es
@@ -27,11 +28,11 @@ check_a20:
     je check_a20_disabled
 
 check_a20_enabled:
-    movb $0x01, %al
+    movl $0x00000001, %eax
     jmp check_a20_restore
 
 check_a20_disabled:
-    xorb %al, %al
+    xorl %eax, %eax
 
 check_a20_restore:
     movb %bh, %es:0x0510
@@ -42,4 +43,5 @@ check_a20_restore:
     popw %ds
 
     popf
+    cld
     ret

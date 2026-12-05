@@ -1,16 +1,19 @@
 .global print_memory_map
 
 .equ E820_BUFFER_SEGMENT, 0x2000
+.equ E820_ENTRY_SIZE,     0x0018
 
 .section .text, "ax"
 .code16
 
 print_memory_map:
+    cld
+
+    pushl %esi
+    pushl %edi
+    pushl %ebp
     pushw %ds
     pushw %es
-    pushw %bp
-
-    cld
 
     xorw %ax, %ax
     movw %ax, %ds
@@ -18,92 +21,54 @@ print_memory_map:
     movw $E820_BUFFER_SEGMENT, %ax
     movw %ax, %es
 
-    movw e820_entry_count, %bp
+    movl e820_entry_count, %ebp
     xorw %di, %di
 
 1:
-    testw %bp, %bp
+    testl %ebp, %ebp
     jz 2f
 
-    movw $text_e820_base, %si
-    call print_text
+    movl $text_e820_base, %eax
+    call print_string
 
     movl %es:0(%di), %eax
-    movl %es:4(%di), %edx
+    movl %es:4(%di), %ebx
     call print_hex64
 
-    movw $text_e820_length, %si
-    call print_text
+    movl $text_e820_length, %eax
+    call print_string
 
     movl %es:8(%di), %eax
-    movl %es:12(%di), %edx
+    movl %es:12(%di), %ebx
     call print_hex64
 
-    movw $text_e820_type, %si
-    call print_text
+    movl $text_e820_type, %eax
+    call print_string
 
     movl %es:16(%di), %eax
     call print_hex32
 
-    movw $text_e820_attr, %si
-    call print_text
+    movl $text_e820_attr, %eax
+    call print_string
 
     movl %es:20(%di), %eax
     call print_hex32
 
-    movb $0x0D, %al
-    call print_char
-    movb $0x0A, %al
-    call print_char
+    movl $0x0000000D, %eax
+    call serial_putchar
+    movl $0x0000000A, %eax
+    call serial_putchar
 
-    addw $0x0018, %di
-    decw %bp
+    addw $E820_ENTRY_SIZE, %di
+    decl %ebp
     jmp 1b
 
 2:
-    popw %bp
     popw %es
     popw %ds
-    ret
-
-print_char:
-    jmp serial_putchar
-
-    pushal
-    pushw %ds
-    pushw %es
-
-    movb $0x0E, %ah
-    movb $0x00, %bh
-    int $0x10
-
-    popw %es
-    popw %ds
-    popal
-    ret
-
-print_text:
-1:
-    lodsb
-    testb %al, %al
-    jz 2f
-
-    call print_char
-    jmp 1b
-
-2:
-    ret
-
-
-print_hex64:
-    pushl %eax
-
-    movl %edx, %eax
-    call print_hex32
-
-    popl %eax
-    call print_hex32
-
+    popl %ebp
+    popl %edi
+    popl %esi
     ret
 
 .section .rodata
