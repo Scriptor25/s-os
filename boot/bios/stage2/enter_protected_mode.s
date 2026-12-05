@@ -23,8 +23,4 @@ protected_mode_entry:
 
     movl $0x00007000, %esp
 
-    jmp protected_mode_halt
-
-protected_mode_halt:
-    hlt
-    jmp protected_mode_halt
+    jmp enter_long_mode
