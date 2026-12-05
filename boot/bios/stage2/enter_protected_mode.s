@@ -9,12 +9,12 @@ enter_protected_mode:
     orl $0x00000001, %eax
     movl %eax, %cr0
 
-    ljmpl $0x08, $protected_mode_entry
+    ljmpl $0x0008, $protected_mode_entry
 
 .code32
 
 protected_mode_entry:
-    movw $0x10, %ax
+    movw $0x0010, %ax
     movw %ax, %ds
     movw %ax, %es
     movw %ax, %fs
@@ -22,5 +22,7 @@ protected_mode_entry:
     movw %ax, %ss
 
     movl $0x00007000, %esp
+
+    call setup_idt
 
     jmp enter_long_mode

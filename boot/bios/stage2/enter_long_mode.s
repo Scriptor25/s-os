@@ -48,12 +48,15 @@ enter_long_mode:
     orl $0x80000000, %eax
     movl %eax, %cr0
 
-    ljmp $0x18, $long_mode_entry
+    ljmp $0x0018, $long_mode_entry
 
 .code64
 
 long_mode_entry:
-    movw $0x10, %ax
+    movl $idt_descriptor, %eax
+    lidt (%rax)
+
+    movw $0x0010, %ax
     movw %ax, %ds
     movw %ax, %es
     movw %ax, %fs
