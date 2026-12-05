@@ -72,7 +72,7 @@ $(DISK_IMAGE): $(STAGE1_BIN) $(STAGE2_BIN)
 	dd if=$(STAGE2_BIN) of=$@ bs=$(SECTOR_SIZE) seek=1 conv=notrunc status=none
 
 run: $(DISK_IMAGE)
-	$(QEMU) -display sdl -monitor stdio -drive format=raw,file=$(DISK_IMAGE)
+	$(QEMU) -display sdl -serial stdio -drive format=raw,file=$(DISK_IMAGE)
 
 clean:
 	rm -rf $(BUILD_DIR)

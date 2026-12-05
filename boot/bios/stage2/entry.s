@@ -53,6 +53,10 @@ _start_a20_enabled:
     testl %eax, %eax
     jnz _start_e820_failed
 
+    call serial_init
+
+    call print_memory_map
+
     cli
 
     xorw %ax, %ax
