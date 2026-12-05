@@ -14,9 +14,9 @@ enter_long_mode:
     movl $(3 * 4096 / 4), %ecx
     rep stosl
 
-    movl $(PDPT_ADDRESS | 0x03), PML4_ADDRESS
+    movl $(PDPT_ADDRESS | 0x00000003), PML4_ADDRESS
 
-    movl $(PD_ADDRESS | 0x03), PDPT_ADDRESS
+    movl $(PD_ADDRESS | 0x00000003), PDPT_ADDRESS
 
     movl $PD_ADDRESS, %edi
     movl $0x00000083, %eax

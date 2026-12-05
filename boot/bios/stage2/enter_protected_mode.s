@@ -14,7 +14,7 @@ enter_protected_mode:
 .code32
 
 protected_mode_entry:
-    movw $0x0010, %ax
+    movw $0x10, %ax
     movw %ax, %ds
     movw %ax, %es
     movw %ax, %fs
