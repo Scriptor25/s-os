@@ -1,7 +1,9 @@
+.global check_cpu
+.global cpu_nx
+
 .section .text, "ax"
 .code16
 
-.global check_cpu
 check_cpu:
     call check_cpuid
     testb %al, %al
@@ -131,6 +133,5 @@ error_no_long_mode_message:
 
 .section .data
 
-.global cpu_nx
 cpu_nx:
     .byte 0

@@ -1,11 +1,12 @@
-.section .text, "ax"
-.code32
+.global enter_long_mode
 
 .equ PML4_ADDRESS, 0x00010000
 .equ PDPT_ADDRESS, 0x00011000
 .equ PD_ADDRESS,   0x00012000
 
-.global enter_long_mode
+.section .text, "ax"
+.code32
+
 enter_long_mode:
     cli
 

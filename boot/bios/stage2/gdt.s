@@ -1,7 +1,8 @@
+.global load_gdt
+
 .section .text, "ax"
 .code16
 
-.global load_gdt
 load_gdt:
     cli
     lgdt gdt_desc

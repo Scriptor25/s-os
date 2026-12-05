@@ -1,7 +1,8 @@
+.global init_cpu
+
 .section .text, "ax"
 .code64
 
-.global init_cpu
 init_cpu:
     cld
 

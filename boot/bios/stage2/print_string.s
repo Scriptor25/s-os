@@ -1,7 +1,8 @@
+.global print_string
+
 .section .text, "ax"
 .code16
 
-.global print_string
 print_string:
     pushf
 

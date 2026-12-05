@@ -1,7 +1,8 @@
+.global check_cpuid
+
 .section .text, "ax"
 .code16
 
-.global check_cpuid
 check_cpuid:
     pushfl
     popl %eax

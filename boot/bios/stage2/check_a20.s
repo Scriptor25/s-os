@@ -1,7 +1,8 @@
+.global check_a20
+
 .section .text, "ax"
 .code16
 
-.global check_a20
 check_a20:
     pushf
     cli

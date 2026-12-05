@@ -1,11 +1,14 @@
-.section .text, "ax"
-.code32
+.global setup_idt
+.global idt_descriptor
+.global exception_handler
 
 .equ IDT_ADDRESS,    0x00013000
 .equ IDT_ENTRIES,    0x00000100
 .equ IDT_ENTRY_SIZE, 0x00000010
 
-.global setup_idt
+.section .text, "ax"
+.code32
+
 setup_idt:
     pushal
 
@@ -35,7 +38,6 @@ setup_idt:
 .section .rodata
 .balign 8
 
-.global idt_descriptor
 idt_descriptor:
     .word (IDT_ENTRIES * IDT_ENTRY_SIZE) - 1
     .quad IDT_ADDRESS
@@ -43,7 +45,6 @@ idt_descriptor:
 .section .text, "ax"
 .code64
 
-.global exception_handler
 exception_handler:
     cli
 

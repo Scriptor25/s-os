@@ -1,7 +1,8 @@
+.global _start
+
 .section .entry, "ax"
 .code16
 
-.global _start
 _start:
     cli
     cld
@@ -33,7 +34,7 @@ _start:
 
     call check_a20
     testb %al, %al
-    jz _start_no_a20
+    jz _start_a20_failed
 
 _start_a20_enabled:
     cli
@@ -43,6 +44,22 @@ _start_a20_enabled:
     movw %ax, %es
 
     movw $success_a20_enabled_message, %si
+    call print_string
+
+    sti
+
+    call collect_memory_map
+
+    testl %eax, %eax
+    jnz _start_e820_failed
+
+    cli
+
+    xorw %ax, %ax
+    movw %ax, %ds
+    movw %ax, %es
+
+    movw $success_e820_message, %si
     call print_string
 
     call check_cpu
@@ -68,11 +85,22 @@ _start_halt:
     hlt
     jmp 1b
 
-_start_no_a20:
+_start_a20_failed:
     xorw %ax, %ax
     movw %ax, %ds
 
-    movw $error_no_a20_message, %si
+    movw $error_a20_message, %si
+    call print_string
+
+    jmp _start_halt
+
+_start_e820_failed:
+    cli
+
+    xorw %ax, %ax
+    movw %ax, %ds
+
+    movw $error_e820_message, %si
     call print_string
 
     jmp _start_halt
@@ -81,8 +109,13 @@ _start_no_a20:
 
 success_a20_enabled_message:
     .asciz "a20: enabled\r\n"
-error_no_a20_message:
+error_a20_message:
     .asciz "a20: failed to enable a20 line\r\n"
+
+success_e820_message:
+    .asciz "e820: memory map collected\r\n"
+error_e820_message:
+    .asciz "e820: memory map collection failed\r\n"
 
 success_cpu_message:
     .asciz "cpu: required features available\r\n"

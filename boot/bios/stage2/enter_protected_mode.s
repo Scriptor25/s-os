@@ -1,7 +1,8 @@
+.global enter_protected_mode
+
 .section .text, "ax"
 .code16
 
-.global enter_protected_mode
 enter_protected_mode:
     cli
 
