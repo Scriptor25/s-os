@@ -87,4 +87,4 @@ error_no_a20_message:
 success_cpu_message:
     .asciz "cpu: required features available\r\n"
 success_cpu_nx_message:
-    .asciz "cpu: nx available\r\n"
+    .asciz "cpu: nx feature available\r\n"

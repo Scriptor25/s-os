@@ -53,18 +53,18 @@ binutils: $(BINUTILS_SOURCE_DIR)
 	@ (mkdir -p $(BINUTILS_BUILD_DIR);\
 	cd $(BINUTILS_BUILD_DIR);\
 	$(BINUTILS_SOURCE_DIR)/configure --target=$(TARGET) --prefix=$(PREFIX) --with-sysroot --disable-nls --disable-werror;\
-	make;\
-	sudo make install)
+	$(MAKE) -j $$(nproc);\
+	sudo $(MAKE) install)
 
 gcc: $(GCC_SOURCE_DIR)
 	@ echo ======== Building - GCC ================
 	@ (mkdir -p $(GCC_BUILD_DIR);\
 	cd $(GCC_BUILD_DIR);\
 	$(GCC_SOURCE_DIR)/configure --target=$(TARGET) --prefix=$(PREFIX) --disable-nls --enable-languages=c,c++ --without-headers;\
-	make all-gcc;\
-	make all-target;\
-	sudo make install-gcc;\
-	sudo make install-target-libgcc)
+	$(MAKE) -j $$(nproc) all-gcc;\
+	$(MAKE) -j $$(nproc) all-target;\
+	sudo $(MAKE) install-gcc;\
+	sudo $(MAKE) install-target-libgcc)
 
 build: binutils gcc
 
