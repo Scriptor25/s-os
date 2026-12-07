@@ -66,98 +66,53 @@ check_cpu:
 check_cpu_done:
     ret
 
-check_cpu_error:
-    pushl %edx
-    call print_string
-    popl %eax
+check_cpu_no_cpuid:
+    movl $0x00000001, %eax
     jmp check_cpu_done
 
-check_cpu_no_cpuid:
-    movl $0x00000001, %edx
-    movl $error_no_cpuid_message, %eax
-    jmp check_cpu_error
-
 check_cpu_no_leaf1:
-    movl $0x00000002, %edx
-    movl $error_no_leaf1_message, %eax
-    jmp check_cpu_error
+    movl $0x00000002, %eax
+    jmp check_cpu_done
 
 check_cpu_no_fpu:
-    movl $0x00000003, %edx
-    movl $error_no_fpu_message, %eax
-    jmp check_cpu_error
+    movl $0x00000003, %eax
+    jmp check_cpu_done
 
 check_cpu_no_msr:
-    movl $0x00000004, %edx
-    movl $error_no_msr_message, %eax
-    jmp check_cpu_error
+    movl $0x00000004, %eax
+    jmp check_cpu_done
 
 check_cpu_no_pae:
-    movl $0x00000005, %edx
-    movl $error_no_pae_message, %eax
-    jmp check_cpu_error
+    movl $0x00000005, %eax
+    jmp check_cpu_done
 
 check_cpu_no_cx8:
-    movl $0x00000006, %edx
-    movl $error_no_cx8_message, %eax
-    jmp check_cpu_error
+    movl $0x00000006, %eax
+    jmp check_cpu_done
 
 check_cpu_no_cmov:
-    movl $0x00000007, %edx
-    movl $error_no_cmov_message, %eax
-    jmp check_cpu_error
+    movl $0x00000007, %eax
+    jmp check_cpu_done
 
 check_cpu_no_fxsr:
-    movl $0x00000008, %edx
-    movl $error_no_fxsr_message, %eax
-    jmp check_cpu_error
+    movl $0x00000008, %eax
+    jmp check_cpu_done
 
 check_cpu_no_sse:
-    movl $0x00000009, %edx
-    movl $error_no_sse_message, %eax
-    jmp check_cpu_error
+    movl $0x00000009, %eax
+    jmp check_cpu_done
 
 check_cpu_no_sse2:
-    movl $0x0000000A, %edx
-    movl $error_no_sse2_message, %eax
-    jmp check_cpu_error
+    movl $0x0000000A, %eax
+    jmp check_cpu_done
 
 check_cpu_no_extended:
-    movl $0x0000000B, %edx
-    movl $error_no_extended_message, %eax
-    jmp check_cpu_error
+    movl $0x0000000B, %eax
+    jmp check_cpu_done
 
 check_cpu_no_long_mode:
-    movl $0x0000000C, %edx
-    movl $error_no_long_mode_message, %eax
-    jmp check_cpu_error
-
-.section .rodata
-
-error_no_cpuid_message:
-    .asciz "cpu: cpuid unavailable\r\n"
-error_no_leaf1_message:
-    .asciz "cpu: cpuid leaf 1 unavailable\r\n"
-error_no_fpu_message:
-    .asciz "cpu: fpu unavailable\r\n"
-error_no_msr_message:
-    .asciz "cpu: msr unavailable\r\n"
-error_no_pae_message:
-    .asciz "cpu: pae unavailable\r\n"
-error_no_cx8_message:
-    .asciz "cpu: cmpxchg8b unavailable\r\n"
-error_no_cmov_message:
-    .asciz "cpu: cmov unavailable\r\n"
-error_no_fxsr_message:
-    .asciz "cpu: fxsave unavailable\r\n"
-error_no_sse_message:
-    .asciz "cpu: sse unavailable\r\n"
-error_no_sse2_message:
-    .asciz "cpu: sse2 unavailable\r\n"
-error_no_extended_message:
-    .asciz "cpu: extended cpuid unavailable\r\n"
-error_no_long_mode_message:
-    .asciz "cpu: long mode unavailable\r\n"
+    movl $0x0000000C, %eax
+    jmp check_cpu_done
 
 .section .data
 

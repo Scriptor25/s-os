@@ -30,7 +30,7 @@ print_hex32:
 
 3:
     movzbl %dl, %eax
-    call serial_putchar
+    call serial_putchar_16
 
     decl %edi
     jnz 1b

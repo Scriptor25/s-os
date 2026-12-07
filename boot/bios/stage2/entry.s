@@ -46,7 +46,7 @@ _start_a20_enabled:
     movw %ax, %es
 
     movl $success_a20_enabled_message, %eax
-    call print_string
+    call print_string_16
 
     sti
 
@@ -64,14 +64,14 @@ _start_a20_enabled:
     movw %ax, %es
 
     movl $success_e820_message, %eax
-    call print_string
+    call print_string_16
 
     call check_cpu
     testl %eax, %eax
-    jnz _start_halt
+    jnz _start_cpu_failed
 
     movl $success_cpu_message, %eax
-    call print_string
+    call print_string_16
 
     call setup_idt
 
@@ -81,7 +81,7 @@ _start_a20_enabled:
     je enter_protected_mode
 
     movl $success_cpu_nx_message, %eax
-    call print_string
+    call print_string_16
 
     jmp enter_protected_mode
 
@@ -98,7 +98,7 @@ _start_a20_failed:
     movw %ax, %ds
 
     movl $error_a20_message, %eax
-    call print_string
+    call print_string_16
 
     jmp _start_halt
 
@@ -109,8 +109,65 @@ _start_e820_failed:
     movw %ax, %ds
 
     movl $error_e820_message, %eax
-    call print_string
+    call print_string_16
 
+    jmp _start_halt
+
+_start_cpu_failed:
+    movl %eax, %edx
+
+    movl $error_cpu_no_cpuid_message, %eax
+    cmp $0x00000001, %edx
+    jz _start_cpu_error
+    
+    movl $error_cpu_no_leaf1_message, %eax
+    cmp $0x00000002, %edx
+    jz _start_cpu_error
+    
+    movl $error_cpu_no_fpu_message, %eax
+    cmp $0x00000003, %edx
+    jz _start_cpu_error
+    
+    movl $error_cpu_no_msr_message, %eax
+    cmp $0x00000004, %edx
+    jz _start_cpu_error
+    
+    movl $error_cpu_no_pae_message, %eax
+    cmp $0x00000005, %edx
+    jz _start_cpu_error
+    
+    movl $error_cpu_no_cx8_message, %eax
+    cmp $0x00000006, %edx
+    jz _start_cpu_error
+    
+    movl $error_cpu_no_cmov_message, %eax
+    cmp $0x00000007, %edx
+    jz _start_cpu_error
+    
+    movl $error_cpu_no_fxsr_message, %eax
+    cmp $0x00000008, %edx
+    jz _start_cpu_error
+    
+    movl $error_cpu_no_sse_message, %eax
+    cmp $0x00000009, %edx
+    jz _start_cpu_error
+    
+    movl $error_cpu_no_sse2_message, %eax
+    cmp $0x0000000A, %edx
+    jz _start_cpu_error
+    
+    movl $error_cpu_no_extended_message, %eax
+    cmp $0x0000000B, %edx
+    jz _start_cpu_error
+    
+    movl $error_cpu_no_long_mode_message, %eax
+    cmp $0x0000000C, %edx
+    jz _start_cpu_error
+
+    movl $error_cpu_unknown_message, %eax
+
+_start_cpu_error:
+    call print_string_16
     jmp _start_halt
 
 .section .rodata
@@ -132,3 +189,42 @@ success_cpu_message:
 
 success_cpu_nx_message:
     .asciz "cpu: nx feature available\r\n"
+
+error_cpu_no_cpuid_message:
+    .asciz "cpu: cpuid unavailable\r\n"
+
+error_cpu_no_leaf1_message:
+    .asciz "cpu: cpuid leaf 1 unavailable\r\n"
+
+error_cpu_no_fpu_message:
+    .asciz "cpu: fpu unavailable\r\n"
+
+error_cpu_no_msr_message:
+    .asciz "cpu: msr unavailable\r\n"
+
+error_cpu_no_pae_message:
+    .asciz "cpu: pae unavailable\r\n"
+
+error_cpu_no_cx8_message:
+    .asciz "cpu: cmpxchg8b unavailable\r\n"
+
+error_cpu_no_cmov_message:
+    .asciz "cpu: cmov unavailable\r\n"
+
+error_cpu_no_fxsr_message:
+    .asciz "cpu: fxsave unavailable\r\n"
+
+error_cpu_no_sse_message:
+    .asciz "cpu: sse unavailable\r\n"
+
+error_cpu_no_sse2_message:
+    .asciz "cpu: sse2 unavailable\r\n"
+
+error_cpu_no_extended_message:
+    .asciz "cpu: extended cpuid unavailable\r\n"
+
+error_cpu_no_long_mode_message:
+    .asciz "cpu: long mode unavailable\r\n"
+
+error_cpu_unknown_message:
+    .asciz "cpu: unknown error\r\n"

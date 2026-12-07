@@ -42,6 +42,11 @@ idt_descriptor:
     .word (IDT_ENTRIES * IDT_ENTRY_SIZE) - 1
     .quad IDT_ADDRESS
 
+.balign 8
+
+exception_message:
+    .asciz "exception occurred\r\n"
+
 .section .text, "ax"
 .code64
 
@@ -54,6 +59,9 @@ load_idt:
 
 exception_handler:
     cli
+
+    movl $exception_message, %eax
+    call print_string_64
 
 1:
     hlt

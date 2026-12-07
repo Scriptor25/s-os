@@ -29,35 +29,35 @@ print_memory_map:
     jz 2f
 
     movl $text_e820_base, %eax
-    call print_string
+    call print_string_16
 
     movl %es:0(%di), %eax
     movl %es:4(%di), %ebx
     call print_hex64
 
     movl $text_e820_length, %eax
-    call print_string
+    call print_string_16
 
     movl %es:8(%di), %eax
     movl %es:12(%di), %ebx
     call print_hex64
 
     movl $text_e820_type, %eax
-    call print_string
+    call print_string_16
 
     movl %es:16(%di), %eax
     call print_hex32
 
     movl $text_e820_attr, %eax
-    call print_string
+    call print_string_16
 
     movl %es:20(%di), %eax
     call print_hex32
 
     movl $0x0000000D, %eax
-    call serial_putchar
+    call serial_putchar_16
     movl $0x0000000A, %eax
-    call serial_putchar
+    call serial_putchar_16
 
     addw $E820_ENTRY_SIZE, %di
     decl %ebp
