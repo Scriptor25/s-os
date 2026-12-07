@@ -190,7 +190,7 @@ collect_vbe_pitch_ready:
     imull vbe_candidate_height, %eax
 
     cmpl vbe_best_pixels, %eax
-    jbe collect_vbe_next_mode
+    jbe collect_vbe_skip_candidate
 
     movl %eax, vbe_best_pixels
 
@@ -288,7 +288,10 @@ collect_vbe_failed_set_mode:
     jmp collect_vbe_done
 
 vbe_print_candidate:
-    movl %eax, %edx
+    cld
+    pushl %edi
+
+    movl %eax, %edi
 
     movl $vbe_print_mode, %eax
     call print_string_16
@@ -338,7 +341,7 @@ vbe_print_candidate:
     movl vbe_candidate_framebuffer_address, %eax
     call print_hex32_16
 
-    testl %edx, %edx
+    testl %edi, %edi
     jnz vbe_print_candidate_usable
 
     movl $vbe_print_rejected, %eax
@@ -351,6 +354,7 @@ vbe_print_candidate_usable:
     call print_string_16
 
 vbe_print_candidate_done:
+    popl %edi
     ret
 
 .section .data
