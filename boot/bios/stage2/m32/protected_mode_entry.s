@@ -1,6 +1,6 @@
 .global protected_mode_entry
 
-.section .text, "ax"
+.section .entry, "ax"
 .code32
 
 protected_mode_entry:

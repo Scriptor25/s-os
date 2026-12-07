@@ -2,7 +2,7 @@
 
 .global long_mode_entry
 
-.section .text, "ax"
+.section .entry, "ax"
 .code64
 
 long_mode_entry:

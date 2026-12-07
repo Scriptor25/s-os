@@ -22,8 +22,10 @@ collect_firmware:
 
     movl acpi_rsdp, %edi
     movl %edi, STAGE2_HANDOFF_ACPI_RSDP
+    movl $0x00000000, STAGE2_HANDOFF_ACPI_RSDP + 4
     movl smbios_entry, %edi
     movl %edi, STAGE2_HANDOFF_SMBIOS_ENTRY
+    movl $0x00000000, STAGE2_HANDOFF_SMBIOS_ENTRY + 4
 
     xorl %eax, %eax
 
