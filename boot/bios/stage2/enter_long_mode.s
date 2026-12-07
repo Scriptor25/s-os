@@ -68,6 +68,30 @@ long_mode_entry:
 
     call init_cpu
 
+    movl $firmware_acpi_message, %eax
+    call print_string_64
+
+    movl $acpi_rsdp, %esi
+    movq (%rsi), %rax
+    call print_hex64_64
+
+    movl $0x0000000D, %eax
+    call serial_putchar_64
+    movl $0x0000000A, %eax
+    call serial_putchar_64
+
+    movl $firmware_smbios_message, %eax
+    call print_string_64
+
+    movl $smbios_entry, %esi
+    movq (%rsi), %rax
+    call print_hex64_64
+
+    movl $0x0000000D, %eax
+    call serial_putchar_64
+    movl $0x0000000A, %eax
+    call serial_putchar_64
+
     // TODO: load kernel image
     // TODO: load kernel modules
     // TODO: build boot structure from collected data
@@ -81,3 +105,11 @@ long_mode_halt:
 1:
     hlt
     jmp 1b
+
+.section .rodata
+
+firmware_acpi_message:
+    .asciz "firmware: acpi rsdp=0x"
+
+firmware_smbios_message:
+    .asciz "firmware: smbios entry=0x"

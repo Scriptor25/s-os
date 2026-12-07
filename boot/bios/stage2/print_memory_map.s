@@ -33,26 +33,26 @@ print_memory_map:
 
     movl %es:0(%di), %eax
     movl %es:4(%di), %ebx
-    call print_hex64
+    call print_hex64_16
 
     movl $text_e820_length, %eax
     call print_string_16
 
     movl %es:8(%di), %eax
     movl %es:12(%di), %ebx
-    call print_hex64
+    call print_hex64_16
 
     movl $text_e820_type, %eax
     call print_string_16
 
     movl %es:16(%di), %eax
-    call print_hex32
+    call print_hex32_16
 
     movl $text_e820_attr, %eax
     call print_string_16
 
     movl %es:20(%di), %eax
-    call print_hex32
+    call print_hex32_16
 
     movl $0x0000000D, %eax
     call serial_putchar_16

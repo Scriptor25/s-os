@@ -25,4 +25,6 @@ protected_mode_entry:
 
     movl $0x00007000, %esp
 
+    call collect_firmware
+
     jmp enter_long_mode
