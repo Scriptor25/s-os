@@ -118,51 +118,51 @@ _start_cpu_failed:
 
     movl $error_cpu_no_cpuid_message, %eax
     cmp $0x00000001, %edx
-    jz _start_cpu_error
+    je _start_cpu_error
     
     movl $error_cpu_no_leaf1_message, %eax
     cmp $0x00000002, %edx
-    jz _start_cpu_error
+    je _start_cpu_error
     
     movl $error_cpu_no_fpu_message, %eax
     cmp $0x00000003, %edx
-    jz _start_cpu_error
+    je _start_cpu_error
     
     movl $error_cpu_no_msr_message, %eax
     cmp $0x00000004, %edx
-    jz _start_cpu_error
+    je _start_cpu_error
     
     movl $error_cpu_no_pae_message, %eax
     cmp $0x00000005, %edx
-    jz _start_cpu_error
+    je _start_cpu_error
     
     movl $error_cpu_no_cx8_message, %eax
     cmp $0x00000006, %edx
-    jz _start_cpu_error
+    je _start_cpu_error
     
     movl $error_cpu_no_cmov_message, %eax
     cmp $0x00000007, %edx
-    jz _start_cpu_error
+    je _start_cpu_error
     
     movl $error_cpu_no_fxsr_message, %eax
     cmp $0x00000008, %edx
-    jz _start_cpu_error
+    je _start_cpu_error
     
     movl $error_cpu_no_sse_message, %eax
     cmp $0x00000009, %edx
-    jz _start_cpu_error
+    je _start_cpu_error
     
     movl $error_cpu_no_sse2_message, %eax
     cmp $0x0000000A, %edx
-    jz _start_cpu_error
+    je _start_cpu_error
     
     movl $error_cpu_no_extended_message, %eax
     cmp $0x0000000B, %edx
-    jz _start_cpu_error
+    je _start_cpu_error
     
     movl $error_cpu_no_long_mode_message, %eax
     cmp $0x0000000C, %edx
-    jz _start_cpu_error
+    je _start_cpu_error
 
     movl $error_cpu_unknown_message, %eax
 
