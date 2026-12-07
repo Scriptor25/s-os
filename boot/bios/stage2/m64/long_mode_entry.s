@@ -16,7 +16,7 @@ long_mode_entry:
     movw %ax, %gs
     movw %ax, %ss
 
-    movl $STAGE2_STACK_TOP, %esp
+    movl $STACK_TOP, %esp
 
     call init_cpu
 
@@ -25,8 +25,7 @@ long_mode_entry:
     movl $firmware_acpi_message, %eax
     call print_string
 
-    movl $STAGE2_HANDOFF_ACPI_RSDP, %esi
-    movq (%rsi), %rax
+    movl SCRATCHPAD_ACPI_RSDP, %eax
     call print_hex64
 
     movl $0x0000000D, %eax
@@ -37,8 +36,7 @@ long_mode_entry:
     movl $firmware_smbios_message, %eax
     call print_string
 
-    movl $STAGE2_HANDOFF_SMBIOS_ENTRY, %esi
-    movq (%rsi), %rax
+    movl SCRATCHPAD_SMBIOS_ENTRY, %eax
     call print_hex64
 
     movl $0x0000000D, %eax

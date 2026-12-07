@@ -13,6 +13,6 @@ protected_mode_entry:
     movw %ax, %gs
     movw %ax, %ss
 
-    movl $STAGE2_STACK_TOP, %esp
+    movl $STACK_TOP, %esp
 
     jmp enter_long_mode

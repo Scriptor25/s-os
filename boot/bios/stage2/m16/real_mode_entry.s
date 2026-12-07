@@ -14,7 +14,12 @@ real_mode_entry:
     movw %ax, %es
     movw %ax, %ss
 
-    movw $STAGE2_STACK_TOP, %sp
+    movw $STACK_TOP, %sp
+
+    movw $SCRATCHPAD_ADDRESS, %di
+    movw $12, %cx
+    xorl %eax, %eax
+    rep stosl
 
     sti
 
@@ -72,9 +77,6 @@ real_mode_entry_a20_enabled:
     call print_memory_map
 
     call load_gdt
-
-    cmpb $0x00, STAGE2_HANDOFF_CPU_NX
-    je enter_protected_mode
 
     jmp enter_protected_mode
 

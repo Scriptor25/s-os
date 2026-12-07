@@ -1,3 +1,5 @@
+.include "layout.inc"
+
 .global collect_memory_map
 .global e820_entry_count
 
@@ -71,6 +73,10 @@ collect_memory_map_valid_size:
 
     testl %ebx, %ebx
     jnz collect_memory_map_next
+
+    movl $0x00020000, SCRATCHPAD_E820_ADDRESS
+    movl e820_entry_count, %eax
+    movl %eax, SCRATCHPAD_E820_COUNT
 
     xorl %eax, %eax
 

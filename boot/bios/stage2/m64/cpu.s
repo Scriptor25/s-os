@@ -24,10 +24,6 @@ init_cpu:
     movl $mxcsr_default, %esi
     ldmxcsr (%rsi)
 
-    movl $STAGE2_HANDOFF_CPU_NX, %esi
-    cmpb $0x00, (%rsi)
-    je 1f
-
     movl $0xC0000080, %ecx
     rdmsr
 

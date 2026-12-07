@@ -7,7 +7,7 @@ override BUILD_DIR := $(BUILD_DIR)/boot/bios
 
 # STAGE 1
 
-STAGE1_DIR := stage1
+STAGE1_DIR := $(abspath stage1)
 
 STAGE1_SRC := $(wildcard $(STAGE1_DIR)/*.s)
 STAGE1_OBJ := $(patsubst $(STAGE1_DIR)/%.s,$(BUILD_DIR)/stage1/%.o,$(STAGE1_SRC))
@@ -31,7 +31,7 @@ STAGE2_M64_SIZE := 8192
 
 STAGE2_SIZE := 16384
 
-STAGE2_DIR := stage2
+STAGE2_DIR := $(abspath stage2)
 
 STAGE2_M16_S := $(wildcard $(STAGE2_DIR)/m16/*.s)
 STAGE2_M16_C := $(wildcard $(STAGE2_DIR)/m16/*.c)

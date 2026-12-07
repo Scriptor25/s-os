@@ -1,8 +1,7 @@
+#include "scratchpad.h"
+
 #include <stddef.h>
 #include <stdint.h>
-
-#define HANDOFF_ACPI_RSDP       UINT64_C(0x00007E08)
-#define HANDOFF_SMBIOS_ENTRY    UINT64_C(0x00007E10)
 
 #define EBDA_POINTER_ADDRESS    UINT32_C(0x0000040E)
 #define EBDA_MIN_ADDRESS        UINT32_C(0x00080000)
@@ -141,11 +140,8 @@ static uint32_t find_smbios_entry(void) {
 }
 
 uint32_t collect_firmware_c(void) {
-  const uint64_t acpi_rsdp = (uint64_t)find_acpi_rsdp();
-  const uint64_t smbios_entry = (uint64_t)find_smbios_entry();
-
-  *(volatile uint64_t *)(uintptr_t)HANDOFF_ACPI_RSDP = acpi_rsdp;
-  *(volatile uint64_t *)(uintptr_t)HANDOFF_SMBIOS_ENTRY = smbios_entry;
+  SCRATCHPAD->acpi_rsdp = find_acpi_rsdp();
+  SCRATCHPAD->smbios_entry = find_smbios_entry();
 
   return 0;
 }

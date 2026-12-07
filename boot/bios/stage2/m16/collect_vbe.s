@@ -1,3 +1,5 @@
+.include "layout.inc"
+
 .global collect_vbe
 
 .equ VBE_CONTROLLER_SEGMENT, 0x3000
@@ -254,6 +256,28 @@ collect_vbe_modes_finished:
 
     cmpw $VBE_STATUS_OK, vbe_bios_status
     jne collect_vbe_failed_set_mode
+
+    movw vbe_mode, %ax
+    movw %ax, SCRATCHPAD_VBE_MODE
+
+    movb $0x20, SCRATCHPAD_FRAMEBUFFER_BPP
+
+    movl vbe_width, %eax
+    movl %eax, SCRATCHPAD_FRAMEBUFFER_WIDTH
+    
+    movl vbe_height, %eax
+    movl %eax, SCRATCHPAD_FRAMEBUFFER_HEIGHT
+    
+    movl vbe_pitch, %eax
+    movl %eax, SCRATCHPAD_FRAMEBUFFER_PITCH
+    
+    movl vbe_framebuffer_address, %eax
+    movl %eax, SCRATCHPAD_FRAMEBUFFER_ADDRESS
+    movl $0, SCRATCHPAD_FRAMEBUFFER_ADDRESS + 4
+    
+    movl vbe_framebuffer_size, %eax
+    movl %eax, SCRATCHPAD_FRAMEBUFFER_SIZE
+    movl $0, SCRATCHPAD_FRAMEBUFFER_SIZE + 4
 
     xorl %eax, %eax
 

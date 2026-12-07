@@ -1,4 +1,4 @@
-export BUILD_DIR := $(ROOT_DIR)/build
+export BUILD_DIR := $(abspath $(ROOT_DIR))/build
 
 export COMMON_CFLAGS :=
 export COMMON_ASFLAGS :=

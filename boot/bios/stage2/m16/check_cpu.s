@@ -58,11 +58,6 @@ check_cpu:
     jz check_cpu_no_long_mode
 
     xorl %eax, %eax
-    testl $0x00100000, %edx
-    setnz %al
-    movb %al, STAGE2_HANDOFF_CPU_NX
-
-    xorl %eax, %eax
 
 check_cpu_done:
     ret
