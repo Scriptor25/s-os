@@ -136,25 +136,19 @@ collect_vbe_next_mode:
     movw %ax, %es
 
     movw %es:0, %ax
-    andw $0x0091, %ax
-    cmpw $0x0091, %ax
-    jne collect_vbe_next_mode
-
-    cmpb $0x06, %es:27
-    jne collect_vbe_next_mode
-
-    cmpb $0x20, %es:25
-    jne collect_vbe_next_mode
-
+    movw %ax, vbe_candidate_attributes
+    
     movzwl %es:18, %eax
-    testl %eax, %eax
-    jz collect_vbe_next_mode
     movl %eax, vbe_candidate_width
-
+    
     movzwl %es:20, %eax
-    testl %eax, %eax
-    jz collect_vbe_next_mode
     movl %eax, vbe_candidate_height
+    
+    movzbl %es:25, %eax
+    movl %eax, vbe_candidate_bpp
+    
+    movzbl %es:27, %eax
+    movl %eax, vbe_candidate_memory_model
 
     cmpw $0x0300, vbe_version
     jb collect_vbe_legacy_pitch
@@ -167,16 +161,30 @@ collect_vbe_legacy_pitch:
     movzwl %es:16, %eax
 
 collect_vbe_pitch_ready:
-    testl %eax, %eax
-    jz collect_vbe_next_mode
-
     movl %eax, vbe_candidate_pitch
 
     movl %es:40, %eax
-    testl %eax, %eax
-    jz collect_vbe_next_mode
+    movl %eax, vbe_candidate_framebuffer_address
 
-    movl %eax, vbe_candidate_address
+    xorl %edx, %edx
+
+    movw vbe_candidate_attributes, %ax
+    andw $0x0091, %ax
+    cmpw $0x0091, %ax
+    jne collect_vbe_skip_candidate
+
+    cmpl $0x00000020, vbe_candidate_bpp
+    jne collect_vbe_skip_candidate
+    cmpl $0x00000006, vbe_candidate_memory_model
+    jne collect_vbe_skip_candidate
+    cmpl $0x00000000, vbe_candidate_width
+    je collect_vbe_skip_candidate
+    cmpl $0x00000000, vbe_candidate_height
+    je collect_vbe_skip_candidate
+    cmpl $0x00000000, vbe_candidate_pitch
+    je collect_vbe_skip_candidate
+    cmpl $0x00000000, vbe_candidate_framebuffer_address
+    je collect_vbe_skip_candidate
 
     movl vbe_candidate_width, %eax
     imull vbe_candidate_height, %eax
@@ -198,12 +206,18 @@ collect_vbe_pitch_ready:
     movl vbe_candidate_pitch, %eax
     movl %eax, vbe_pitch
     
-    movl vbe_candidate_address, %eax
+    movl vbe_candidate_framebuffer_address, %eax
     movl %eax, vbe_framebuffer_address
 
     movl vbe_pitch, %eax
     mull vbe_height
     movl %eax, vbe_framebuffer_size
+
+    movl $0x00000001, %edx
+
+collect_vbe_skip_candidate:
+    movl %edx, %eax
+    call vbe_print_candidate
 
     jmp collect_vbe_next_mode
 
@@ -273,6 +287,72 @@ collect_vbe_failed_set_mode:
     movl $0x00000005, %eax
     jmp collect_vbe_done
 
+vbe_print_candidate:
+    movl %eax, %edx
+
+    movl $vbe_print_mode, %eax
+    call print_string_16
+
+    movzwl vbe_current_mode, %eax
+    call print_hex32_16
+
+    movl $vbe_print_attributes, %eax
+    call print_string_16
+
+    movzwl vbe_candidate_attributes, %eax
+    call print_hex32_16
+    
+    movl $vbe_print_width, %eax
+    call print_string_16
+
+    movl vbe_candidate_width, %eax
+    call print_hex32_16
+    
+    movl $vbe_print_height, %eax
+    call print_string_16
+
+    movl vbe_candidate_height, %eax
+    call print_hex32_16
+    
+    movl $vbe_print_bpp, %eax
+    call print_string_16
+
+    movl vbe_candidate_bpp, %eax
+    call print_hex32_16
+    
+    movl $vbe_print_memory_model, %eax
+    call print_string_16
+
+    movl vbe_candidate_memory_model, %eax
+    call print_hex32_16
+    
+    movl $vbe_print_pitch, %eax
+    call print_string_16
+
+    movl vbe_candidate_pitch, %eax
+    call print_hex32_16
+    
+    movl $vbe_print_framebuffer_address, %eax
+    call print_string_16
+
+    movl vbe_candidate_framebuffer_address, %eax
+    call print_hex32_16
+
+    testl %edx, %edx
+    jnz vbe_print_candidate_usable
+
+    movl $vbe_print_rejected, %eax
+    call print_string_16
+
+    jmp vbe_print_candidate_done
+
+vbe_print_candidate_usable:
+    movl $vbe_print_usable, %eax
+    call print_string_16
+
+vbe_print_candidate_done:
+    ret
+
 .section .data
 .balign 4
 
@@ -297,16 +377,25 @@ vbe_mode_count:
 vbe_best_pixels:
     .long 0
 
+vbe_candidate_attributes:
+    .word 0
+
 vbe_candidate_width:
     .long 0
 
 vbe_candidate_height:
     .long 0
 
+vbe_candidate_bpp:
+    .long 0
+
+vbe_candidate_memory_model:
+    .long 0
+
 vbe_candidate_pitch:
     .long 0
 
-vbe_candidate_address:
+vbe_candidate_framebuffer_address:
     .long 0
 
 vbe_width:
@@ -323,3 +412,35 @@ vbe_framebuffer_address:
 
 vbe_framebuffer_size:
     .long 0
+
+.section .rodata
+
+vbe_print_mode:
+    .asciz "vbe: mode=0x"
+
+vbe_print_attributes:
+    .asciz " attr=0x"
+
+vbe_print_width:
+    .asciz " width=0x"
+
+vbe_print_height:
+    .asciz " height=0x"
+
+vbe_print_bpp:
+    .asciz " bpp=0x"
+
+vbe_print_memory_model:
+    .asciz " model=0x"
+
+vbe_print_pitch:
+    .asciz " pitch=0x"
+
+vbe_print_framebuffer_address:
+    .asciz " fb=0x"
+
+vbe_print_usable:
+    .asciz " usable\r\n"
+
+vbe_print_rejected:
+    .asciz " rejected\r\n"
