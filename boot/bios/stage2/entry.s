@@ -45,43 +45,35 @@ _start_a20_enabled:
     movw %ax, %ds
     movw %ax, %es
 
-    movl $success_a20_enabled_message, %eax
-    call print_string_16
-
     sti
-
     call collect_memory_map
+    cli
 
     testl %eax, %eax
     jnz _start_e820_failed
-
-    call print_memory_map
-
-    cli
 
     xorw %ax, %ax
     movw %ax, %ds
     movw %ax, %es
 
-    movl $success_e820_message, %eax
-    call print_string_16
+    sti
+    call collect_vbe
+    cli
+
+    testl %eax, %eax
+    jnz _start_vbe_failed
 
     call check_cpu
     testl %eax, %eax
     jnz _start_cpu_failed
 
-    movl $success_cpu_message, %eax
-    call print_string_16
+    call print_memory_map
 
     call setup_idt
-
     call load_gdt
 
     cmpb $0x00, cpu_nx
     je enter_protected_mode
-
-    movl $success_cpu_nx_message, %eax
-    call print_string_16
 
     jmp enter_protected_mode
 
@@ -109,6 +101,17 @@ _start_e820_failed:
     movw %ax, %ds
 
     movl $error_e820_message, %eax
+    call print_string_16
+
+    jmp _start_halt
+
+_start_vbe_failed:
+    cli
+
+    xorw %ax, %ax
+    movw %ax, %ds
+
+    movl $error_vbe_message, %eax
     call print_string_16
 
     jmp _start_halt
@@ -172,23 +175,14 @@ _start_cpu_error:
 
 .section .rodata
 
-success_a20_enabled_message:
-    .asciz "a20: enabled\r\n"
-
 error_a20_message:
     .asciz "a20: failed to enable a20 line\r\n"
-
-success_e820_message:
-    .asciz "e820: memory map collected\r\n"
 
 error_e820_message:
     .asciz "e820: memory map collection failed\r\n"
 
-success_cpu_message:
-    .asciz "cpu: required features available\r\n"
-
-success_cpu_nx_message:
-    .asciz "cpu: nx feature available\r\n"
+error_vbe_message:
+    .asciz "vbe: mode selection failed\r\n"
 
 error_cpu_no_cpuid_message:
     .asciz "cpu: cpuid unavailable\r\n"
