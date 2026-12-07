@@ -1,36 +1,16 @@
-.global print_hex64_16
-.global print_hex64_64
+.global print_hex32_64
 
 .section .text, "ax"
-.code16
-
-print_hex64_16:
-    pushl %esi
-    pushl %edi
-
-    movl %ebx, %esi
-    movl %eax, %edi
-
-    movl %esi, %eax
-    call print_hex32_16
-
-    movl %edi, %eax
-    call print_hex32_16
-
-    popl %edi
-    popl %esi
-    ret
-
 .code64
 
-print_hex64_64:
+print_hex32_64:
     cld
 
     pushq %rsi
     pushq %rdi
 
     movq %rax, %rsi
-    movl $0x00000010, %edi
+    movl $0x00000008, %edi
 
 1:
     rolq $4, %rsi
