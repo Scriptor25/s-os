@@ -92,7 +92,7 @@ CFLAGS := \
 
 CFLAGS_16 := $(CFLAGS) -m16
 CFLAGS_32 := $(CFLAGS) -m32
-CFLAGS_64 := $(CFLAGS) -m64
+CFLAGS_64 := $(CFLAGS) -m64 -mno-red-zone
 
 LDFLAGS_16 := -m elf_i386
 LDFLAGS_32 := -m elf_i386

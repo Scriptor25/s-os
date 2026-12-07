@@ -16,9 +16,11 @@ long_mode_entry:
     movw %ax, %gs
     movw %ax, %ss
 
-    movl $0x00007000, %esp
+    movl $STAGE2_STACK_TOP, %esp
 
     call init_cpu
+
+    call collect_firmware
 
     movl $firmware_acpi_message, %eax
     call print_string_64

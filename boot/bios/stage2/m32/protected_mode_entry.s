@@ -1,3 +1,5 @@
+.include "layout.inc"
+
 .global protected_mode_entry
 
 .section .entry, "ax"
@@ -11,8 +13,6 @@ protected_mode_entry:
     movw %ax, %gs
     movw %ax, %ss
 
-    movl $0x00007000, %esp
-
-    call collect_firmware
+    movl $STAGE2_STACK_TOP, %esp
 
     jmp enter_long_mode

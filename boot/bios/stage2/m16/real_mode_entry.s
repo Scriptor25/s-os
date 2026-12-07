@@ -14,7 +14,7 @@ real_mode_entry:
     movw %ax, %es
     movw %ax, %ss
 
-    movw $0x7000, %sp
+    movw $STAGE2_STACK_TOP, %sp
 
     sti
 
