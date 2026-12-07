@@ -23,28 +23,28 @@ long_mode_entry:
     call collect_firmware
 
     movl $firmware_acpi_message, %eax
-    call print_string_64
+    call print_string
 
     movl $STAGE2_HANDOFF_ACPI_RSDP, %esi
     movq (%rsi), %rax
-    call print_hex64_64
+    call print_hex64
 
     movl $0x0000000D, %eax
-    call serial_putchar_64
+    call serial_putchar
     movl $0x0000000A, %eax
-    call serial_putchar_64
+    call serial_putchar
 
     movl $firmware_smbios_message, %eax
-    call print_string_64
+    call print_string
 
     movl $STAGE2_HANDOFF_SMBIOS_ENTRY, %esi
     movq (%rsi), %rax
-    call print_hex64_64
+    call print_hex64
 
     movl $0x0000000D, %eax
-    call serial_putchar_64
+    call serial_putchar
     movl $0x0000000A, %eax
-    call serial_putchar_64
+    call serial_putchar
 
     // TODO: load kernel image
     // TODO: load kernel modules

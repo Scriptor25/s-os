@@ -48,7 +48,7 @@ exception_handler:
     cli
 
     movl $exception_message, %eax
-    call print_string_64
+    call print_string
 
 1:
     hlt
