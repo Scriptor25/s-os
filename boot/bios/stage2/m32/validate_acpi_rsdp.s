@@ -55,7 +55,6 @@ validate_acpi_rsdp_extended_checksum:
 
 validate_acpi_rsdp_valid:
     movl %edi, acpi_rsdp
-    movl $0x00000000, acpi_rsdp + 4
 
     xorl %eax, %eax
 

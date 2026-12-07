@@ -1,3 +1,5 @@
+.include "layout.inc"
+
 .global init_cpu
 
 .section .text, "ax"
@@ -22,7 +24,7 @@ init_cpu:
     movl $mxcsr_default, %esi
     ldmxcsr (%rsi)
 
-    movl $cpu_nx, %esi
+    movl $STAGE2_HANDOFF_CPU_NX, %esi
     cmpb $0x00, (%rsi)
     je 1f
 

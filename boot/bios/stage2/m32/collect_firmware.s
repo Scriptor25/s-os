@@ -1,3 +1,5 @@
+.include "layout.inc"
+
 .global collect_firmware
 .global acpi_rsdp
 .global smbios_entry
@@ -11,13 +13,17 @@ collect_firmware:
     pushl %edi
     pushl %ebp
 
-    movl $0x00000000, acpi_rsdp
-    movl $0x00000000, acpi_rsdp + 4
-    movl $0x00000000, smbios_entry
-    movl $0x00000000, smbios_entry + 4
+    xorl %edi, %edi
+    movl %edi, acpi_rsdp
+    movl %edi, smbios_entry
 
     call collect_acpi_rsdp
     call collect_smbios_entry
+
+    movl acpi_rsdp, %edi
+    movl %edi, STAGE2_HANDOFF_ACPI_RSDP
+    movl smbios_entry, %edi
+    movl %edi, STAGE2_HANDOFF_SMBIOS_ENTRY
 
     xorl %eax, %eax
 
@@ -28,10 +34,7 @@ collect_firmware:
 
 .section .data
 
-.balign 8
 acpi_rsdp:
-    .quad 0
-
-.balign 8
+    .long 0
 smbios_entry:
-    .quad 0
+    .long 0

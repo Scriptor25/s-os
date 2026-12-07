@@ -1,9 +1,12 @@
+.include "layout.inc"
+
 .global long_mode_entry
 
 .section .text, "ax"
 .code64
 
 long_mode_entry:
+    call setup_idt
     call load_idt
 
     movw $0x0010, %ax
@@ -20,7 +23,7 @@ long_mode_entry:
     movl $firmware_acpi_message, %eax
     call print_string_64
 
-    movl $acpi_rsdp, %esi
+    movl $STAGE2_HANDOFF_ACPI_RSDP, %esi
     movq (%rsi), %rax
     call print_hex64_64
 
@@ -32,7 +35,7 @@ long_mode_entry:
     movl $firmware_smbios_message, %eax
     call print_string_64
 
-    movl $smbios_entry, %esi
+    movl $STAGE2_HANDOFF_SMBIOS_ENTRY, %esi
     movq (%rsi), %rax
     call print_hex64_64
 

@@ -1,3 +1,5 @@
+.include "layout.inc"
+
 .global real_mode_entry
 
 .section .entry, "ax"
@@ -69,10 +71,9 @@ real_mode_entry_a20_enabled:
 
     call print_memory_map
 
-    call setup_idt
     call load_gdt
 
-    cmpb $0x00, cpu_nx
+    cmpb $0x00, STAGE2_HANDOFF_CPU_NX
     je enter_protected_mode
 
     jmp enter_protected_mode

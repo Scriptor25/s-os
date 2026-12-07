@@ -1,5 +1,6 @@
+.include "layout.inc"
+
 .global check_cpu
-.global cpu_nx
 
 .section .text, "ax"
 .code16
@@ -59,7 +60,7 @@ check_cpu:
     xorl %eax, %eax
     testl $0x00100000, %edx
     setnz %al
-    movb %al, cpu_nx
+    movb %al, STAGE2_HANDOFF_CPU_NX
 
     xorl %eax, %eax
 
@@ -113,8 +114,3 @@ check_cpu_no_extended:
 check_cpu_no_long_mode:
     movl $0x0000000C, %eax
     jmp check_cpu_done
-
-.section .data
-
-cpu_nx:
-    .byte 0
