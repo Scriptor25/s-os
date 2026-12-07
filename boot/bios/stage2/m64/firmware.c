@@ -1,23 +1,23 @@
 #include <stddef.h>
 #include <stdint.h>
 
-#define HANDOFF_ACPI_RSDP UINT64_C(0x00007E08)
-#define HANDOFF_SMBIOS_ENTRY UINT64_C(0x00007E10)
+#define HANDOFF_ACPI_RSDP       UINT64_C(0x00007E08)
+#define HANDOFF_SMBIOS_ENTRY    UINT64_C(0x00007E10)
 
-#define EBDA_POINTER_ADDRESS UINT32_C(0x0000040E)
-#define EBDA_MIN_ADDRESS UINT32_C(0x00080000)
-#define EBDA_MAX_ADDRESS UINT32_C(0x000A0000)
-#define EBDA_SCAN_SIZE UINT32_C(1024)
+#define EBDA_POINTER_ADDRESS    UINT32_C(0x0000040E)
+#define EBDA_MIN_ADDRESS        UINT32_C(0x00080000)
+#define EBDA_MAX_ADDRESS        UINT32_C(0x000A0000)
+#define EBDA_SCAN_SIZE          UINT32_C(1024)
 
-#define BIOS_SCAN_BEGIN UINT32_C(0x000E0000)
-#define BIOS_SCAN_END UINT32_C(0x00100000)
+#define BIOS_SCAN_BEGIN         UINT32_C(0x000E0000)
+#define BIOS_SCAN_END           UINT32_C(0x00100000)
 
-#define SMBIOS_SCAN_BEGIN UINT32_C(0x000F0000)
-#define SMBIOS_SCAN_END UINT32_C(0x00100000)
+#define SMBIOS_SCAN_BEGIN       UINT32_C(0x000F0000)
+#define SMBIOS_SCAN_END         UINT32_C(0x00100000)
 
-#define ACPI_RSDP_V1_SIZE UINT32_C(20)
-#define ACPI_RSDP_MIN_SIZE UINT32_C(36)
-#define ACPI_RSDP_MAX_SIZE UINT32_C(4096)
+#define ACPI_RSDP_V1_SIZE       UINT32_C(20)
+#define ACPI_RSDP_MIN_SIZE      UINT32_C(36)
+#define ACPI_RSDP_MAX_SIZE      UINT32_C(4096)
 
 static __attribute__((noinline)) volatile const uint8_t *physical_bytes(uint32_t address) {
   return (volatile const uint8_t *)(uintptr_t)address;
@@ -140,7 +140,7 @@ static uint32_t find_smbios_entry(void) {
   return 0;
 }
 
-uint32_t collect_firmware(void) {
+uint32_t collect_firmware_c(void) {
   const uint64_t acpi_rsdp = (uint64_t)find_acpi_rsdp();
   const uint64_t smbios_entry = (uint64_t)find_smbios_entry();
 
