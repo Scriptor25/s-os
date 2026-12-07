@@ -35,7 +35,6 @@ validate_smbios3_entry_checksum:
     jnz validate_smbios3_entry_invalid
 
     movl %edi, smbios_entry
-    movl $0x00000000, smbios_entry + 4
 
     xorl %eax, %eax
     

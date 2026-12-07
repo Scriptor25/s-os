@@ -1,10 +1,10 @@
-OUTPUT_FORMAT(elf32-i386)
-OUTPUT_ARCH(i386)
-ENTRY(_start)
+OUTPUT_FORMAT(elf64-x86-64)
+OUTPUT_ARCH(i386:x86-64)
+ENTRY(long_mode_entry)
 
 SECTIONS
 {
-    . = 0x8000;
+    . = __stage2_base;
 
     .stage2 :
     {
@@ -14,7 +14,7 @@ SECTIONS
         *(.data*)
     }
 
-    ASSERT(SIZEOF(.stage2) <= 16384, "Stage 2 exceeds its 32-sector allocation")
+    ASSERT(SIZEOF(.stage2) <= __stage2_size, "Stage 2 / m64 exceeds its allocated space")
 
     /DISCARD/ :
     {

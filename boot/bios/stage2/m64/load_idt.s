@@ -6,11 +6,12 @@
 .equ IDT_ENTRY_SIZE, 0x00000010
 
 .section .text, "ax"
-.code16
+.code64
 
 setup_idt:
     cld
-    pushal
+    pushq %rdi
+    pushq %rsi
 
     movl $IDT_ADDRESS, %edi
     movl $exception_handler, %eax
@@ -32,23 +33,9 @@ setup_idt:
     addl $IDT_ENTRY_SIZE, %edi
     loop 1b
 
-    popal
+    popq %rsi
+    popq %rdi
     ret
-
-.section .rodata
-.balign 8
-
-idt_descriptor:
-    .word (IDT_ENTRIES * IDT_ENTRY_SIZE) - 1
-    .quad IDT_ADDRESS
-
-.balign 8
-
-exception_message:
-    .asciz "exception occurred\r\n"
-
-.section .text, "ax"
-.code64
 
 load_idt:
     cli
@@ -66,3 +53,15 @@ exception_handler:
 1:
     hlt
     jmp 1b
+
+.section .rodata
+.balign 8
+
+idt_descriptor:
+    .word (IDT_ENTRIES * IDT_ENTRY_SIZE) - 1
+    .quad IDT_ADDRESS
+
+.balign 8
+
+exception_message:
+    .asciz "exception occurred\r\n"
