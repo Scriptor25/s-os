@@ -30,7 +30,6 @@ serial_init:
 
     ret
 
-
 serial_putchar:
     cld
 

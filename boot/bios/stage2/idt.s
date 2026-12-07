@@ -1,13 +1,12 @@
 .global setup_idt
-.global idt_descriptor
-.global exception_handler
+.global load_idt
 
 .equ IDT_ADDRESS,    0x00013000
 .equ IDT_ENTRIES,    0x00000100
 .equ IDT_ENTRY_SIZE, 0x00000010
 
 .section .text, "ax"
-.code32
+.code16
 
 setup_idt:
     cld
@@ -45,6 +44,13 @@ idt_descriptor:
 
 .section .text, "ax"
 .code64
+
+load_idt:
+    cli
+    cld
+    movl $idt_descriptor, %eax
+    lidt (%rax)
+    ret
 
 exception_handler:
     cli

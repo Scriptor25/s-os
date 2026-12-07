@@ -25,6 +25,4 @@ protected_mode_entry:
 
     movl $0x00007000, %esp
 
-    call setup_idt
-
     jmp enter_long_mode

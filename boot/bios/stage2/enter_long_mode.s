@@ -55,8 +55,7 @@ enter_long_mode:
 .code64
 
 long_mode_entry:
-    movl $idt_descriptor, %eax
-    lidt (%rax)
+    call load_idt
 
     movw $0x0010, %ax
     movw %ax, %ds
@@ -68,6 +67,11 @@ long_mode_entry:
     movl $0x00007000, %esp
 
     call init_cpu
+
+    // TODO: load kernel image
+    // TODO: load kernel modules
+    // TODO: build boot structure from collected data
+    // TODO: handoff execution to kernel
 
     jmp long_mode_halt
 

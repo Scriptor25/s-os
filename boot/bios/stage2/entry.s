@@ -73,6 +73,8 @@ _start_a20_enabled:
     movl $success_cpu_message, %eax
     call print_string
 
+    call setup_idt
+
     call load_gdt
 
     cmpb $0x00, cpu_nx
