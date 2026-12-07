@@ -1,9 +1,9 @@
-.global _start
+.global real_mode_entry
 
 .section .entry, "ax"
 .code16
 
-_start:
+real_mode_entry:
     cli
     cld
 
@@ -20,14 +20,14 @@ _start:
 
     call check_a20
     testl %eax, %eax
-    jnz _start_a20_enabled
+    jnz real_mode_entry_a20_enabled
 
     movw $0x2401, %ax
     int $0x15
 
     call check_a20
     testl %eax, %eax
-    jnz _start_a20_enabled
+    jnz real_mode_entry_a20_enabled
 
     inb $0x92, %al
     orb $0x02, %al
@@ -36,9 +36,9 @@ _start:
 
     call check_a20
     testl %eax, %eax
-    jz _start_a20_failed
+    jz real_mode_entry_a20_failed
 
-_start_a20_enabled:
+real_mode_entry_a20_enabled:
     cli
 
     xorw %ax, %ax
@@ -50,7 +50,7 @@ _start_a20_enabled:
     cli
 
     testl %eax, %eax
-    jnz _start_e820_failed
+    jnz real_mode_entry_e820_failed
 
     xorw %ax, %ax
     movw %ax, %ds
@@ -61,11 +61,11 @@ _start_a20_enabled:
     cli
 
     testl %eax, %eax
-    jnz _start_vbe_failed
+    jnz real_mode_entry_vbe_failed
 
     call check_cpu
     testl %eax, %eax
-    jnz _start_cpu_failed
+    jnz real_mode_entry_cpu_failed
 
     call print_memory_map
 
@@ -77,13 +77,13 @@ _start_a20_enabled:
 
     jmp enter_protected_mode
 
-_start_halt:
+real_mode_entry_halt:
     cli
 1:
     hlt
     jmp 1b
 
-_start_a20_failed:
+real_mode_entry_a20_failed:
     cli
 
     xorw %ax, %ax
@@ -92,9 +92,9 @@ _start_a20_failed:
     movl $error_a20_message, %eax
     call print_string_16
 
-    jmp _start_halt
+    jmp real_mode_entry_halt
 
-_start_e820_failed:
+real_mode_entry_e820_failed:
     cli
 
     xorw %ax, %ax
@@ -103,9 +103,9 @@ _start_e820_failed:
     movl $error_e820_message, %eax
     call print_string_16
 
-    jmp _start_halt
+    jmp real_mode_entry_halt
 
-_start_vbe_failed:
+real_mode_entry_vbe_failed:
     cli
 
     xorw %ax, %ax
@@ -114,64 +114,64 @@ _start_vbe_failed:
     movl $error_vbe_message, %eax
     call print_string_16
 
-    jmp _start_halt
+    jmp real_mode_entry_halt
 
-_start_cpu_failed:
+real_mode_entry_cpu_failed:
     movl %eax, %edx
 
     movl $error_cpu_no_cpuid_message, %eax
     cmp $0x00000001, %edx
-    je _start_cpu_error
+    je real_mode_entry_cpu_error
     
     movl $error_cpu_no_leaf1_message, %eax
     cmp $0x00000002, %edx
-    je _start_cpu_error
+    je real_mode_entry_cpu_error
     
     movl $error_cpu_no_fpu_message, %eax
     cmp $0x00000003, %edx
-    je _start_cpu_error
+    je real_mode_entry_cpu_error
     
     movl $error_cpu_no_msr_message, %eax
     cmp $0x00000004, %edx
-    je _start_cpu_error
+    je real_mode_entry_cpu_error
     
     movl $error_cpu_no_pae_message, %eax
     cmp $0x00000005, %edx
-    je _start_cpu_error
+    je real_mode_entry_cpu_error
     
     movl $error_cpu_no_cx8_message, %eax
     cmp $0x00000006, %edx
-    je _start_cpu_error
+    je real_mode_entry_cpu_error
     
     movl $error_cpu_no_cmov_message, %eax
     cmp $0x00000007, %edx
-    je _start_cpu_error
+    je real_mode_entry_cpu_error
     
     movl $error_cpu_no_fxsr_message, %eax
     cmp $0x00000008, %edx
-    je _start_cpu_error
+    je real_mode_entry_cpu_error
     
     movl $error_cpu_no_sse_message, %eax
     cmp $0x00000009, %edx
-    je _start_cpu_error
+    je real_mode_entry_cpu_error
     
     movl $error_cpu_no_sse2_message, %eax
     cmp $0x0000000A, %edx
-    je _start_cpu_error
+    je real_mode_entry_cpu_error
     
     movl $error_cpu_no_extended_message, %eax
     cmp $0x0000000B, %edx
-    je _start_cpu_error
+    je real_mode_entry_cpu_error
     
     movl $error_cpu_no_long_mode_message, %eax
     cmp $0x0000000C, %edx
-    je _start_cpu_error
+    je real_mode_entry_cpu_error
 
     movl $error_cpu_unknown_message, %eax
 
-_start_cpu_error:
+real_mode_entry_cpu_error:
     call print_string_16
-    jmp _start_halt
+    jmp real_mode_entry_halt
 
 .section .rodata
 

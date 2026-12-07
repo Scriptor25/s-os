@@ -142,8 +142,18 @@ $(BUILD_DIR)/stage2/m16/%.s.o: $(STAGE2_DIR)/m16/%.s | $(BUILD_DIR)/stage2/m16
 $(BUILD_DIR)/stage2/m16/%.c.o: $(STAGE2_DIR)/m16/%.c | $(BUILD_DIR)/stage2/m16
 	$(CC) $(CFLAGS_16) -I$(STAGE2_DIR)/include -c -o $@ $<
 
-$(STAGE2_M16_ELF): $(STAGE2_M16_OBJ) $(STAGE2_DIR)/m16/linker.ld
-	$(LD) $(LDFLAGS_16) -T $(STAGE2_DIR)/m16/linker.ld --defsym=__stage2_base=$(STAGE2_M16_BASE) --defsym=__stage2_size=$(STAGE2_M16_SIZE) -o $@ $(STAGE2_M16_OBJ)
+$(STAGE2_M16_ELF): $(STAGE2_M16_OBJ) $(STAGE2_M32_ELF) $(STAGE2_DIR)/m16/linker.ld
+	@PROTECTED_MODE_ENTRY=$$($(NM) -n $(STAGE2_M32_ELF) | \
+		awk '$$3 == "protected_mode_entry" { print "0x" $$1; found=1 } END { if (!found) exit 1 }'); \
+	test -n "$$PROTECTED_MODE_ENTRY" || \
+		(echo "Error: Could not find protected_mode_entry"; exit 1); \
+	echo "Linking m16 with protected_mode_entry=$$PROTECTED_MODE_ENTRY"; \
+	$(LD) $(LDFLAGS_16) \
+		-T $(STAGE2_DIR)/m16/linker.ld \
+		--defsym=__stage2_base=$(STAGE2_M16_BASE) \
+		--defsym=__stage2_size=$(STAGE2_M16_SIZE) \
+		--defsym=protected_mode_entry=$$PROTECTED_MODE_ENTRY \
+		-o $@ $(STAGE2_M16_OBJ)
 
 $(STAGE2_M16_BIN): $(STAGE2_M16_ELF)
 	$(OBJCOPY) -O binary $< $@
@@ -158,8 +168,18 @@ $(BUILD_DIR)/stage2/m32/%.s.o: $(STAGE2_DIR)/m32/%.s | $(BUILD_DIR)/stage2/m32
 $(BUILD_DIR)/stage2/m32/%.c.o: $(STAGE2_DIR)/m32/%.c | $(BUILD_DIR)/stage2/m32
 	$(CC) $(CFLAGS_32) -I$(STAGE2_DIR)/include -c -o $@ $<
 
-$(STAGE2_M32_ELF): $(STAGE2_M32_OBJ) $(STAGE2_DIR)/m32/linker.ld
-	$(LD) $(LDFLAGS_32) -T $(STAGE2_DIR)/m32/linker.ld --defsym=__stage2_base=$(STAGE2_M32_BASE) --defsym=__stage2_size=$(STAGE2_M32_SIZE) -o $@ $(STAGE2_M32_OBJ)
+$(STAGE2_M32_ELF): $(STAGE2_M32_OBJ) $(STAGE2_M64_ELF) $(STAGE2_DIR)/m32/linker.ld
+	@LONG_MODE_ENTRY=$$($(NM) -n $(STAGE2_M64_ELF) | \
+		awk '$$3 == "long_mode_entry" { print "0x" $$1; found=1 } END { if (!found) exit 1 }'); \
+	test -n "$$LONG_MODE_ENTRY" || \
+		(echo "Error: Could not find long_mode_entry"; exit 1); \
+	echo "Linking m32 with long_mode_entry=$$LONG_MODE_ENTRY"; \
+	$(LD) $(LDFLAGS_32) \
+		-T $(STAGE2_DIR)/m32/linker.ld \
+		--defsym=__stage2_base=$(STAGE2_M32_BASE) \
+		--defsym=__stage2_size=$(STAGE2_M32_SIZE) \
+		--defsym=long_mode_entry=$$LONG_MODE_ENTRY \
+		-o $@ $(STAGE2_M32_OBJ)
 
 $(STAGE2_M32_BIN): $(STAGE2_M32_ELF)
 	$(OBJCOPY) -O binary $< $@
@@ -175,7 +195,11 @@ $(BUILD_DIR)/stage2/m64/%.c.o: $(STAGE2_DIR)/m64/%.c | $(BUILD_DIR)/stage2/m64
 	$(CC) $(CFLAGS_64) -I$(STAGE2_DIR)/include -c -o $@ $<
 
 $(STAGE2_M64_ELF): $(STAGE2_M64_OBJ) $(STAGE2_DIR)/m64/linker.ld
-	$(LD) $(LDFLAGS_64) -T $(STAGE2_DIR)/m64/linker.ld --defsym=__stage2_base=$(STAGE2_M64_BASE) --defsym=__stage2_size=$(STAGE2_M64_SIZE) -o $@ $(STAGE2_M64_OBJ)
+	$(LD) $(LDFLAGS_64) \
+		-T $(STAGE2_DIR)/m64/linker.ld \
+		--defsym=__stage2_base=$(STAGE2_M64_BASE) \
+		--defsym=__stage2_size=$(STAGE2_M64_SIZE) \
+		-o $@ $(STAGE2_M64_OBJ)
 
 $(STAGE2_M64_BIN): $(STAGE2_M64_ELF)
 	$(OBJCOPY) -O binary $< $@
