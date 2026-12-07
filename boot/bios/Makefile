@@ -90,9 +90,9 @@ CFLAGS := \
 	-Wextra \
 	-O2
 
-CFLAGS_16 := $(CLFAGS) -m16
-CFLAGS_32 := $(CLFAGS) -m32
-CFLAGS_64 := $(CLFAGS) -m64
+CFLAGS_16 := $(CFLAGS) -m16
+CFLAGS_32 := $(CFLAGS) -m32
+CFLAGS_64 := $(CFLAGS) -m64
 
 LDFLAGS_16 := -m elf_i386
 LDFLAGS_32 := -m elf_i386
